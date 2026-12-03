@@ -3,192 +3,491 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Photo vers 3D</title>
-<script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<title>Atelier 3D</title>
 <style>
 :root{--bg:#111318;--panel:#1b1e26;--line:#2c313d;--txt:#e8eaf0;--mute:#9097a7;--acc:#7c5cff;--ok:#3ecf8e;--err:#ff6b6b}
 *{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--txt)}
-header{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}
-header b{font-size:18px}#mode{font-size:12px;padding:3px 8px;border-radius:99px;background:#5a3a00;color:#ffd27a}
-main{display:grid;grid-template-columns:340px 1fr;gap:16px;padding:16px;max-width:1300px;margin:auto}
-@media(max-width:820px){main{grid-template-columns:1fr}}
+header{padding:12px 18px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:baseline}
+header b{font-size:18px}header span{color:var(--mute);font-size:13px}
+main{display:grid;grid-template-columns:330px 1fr;gap:16px;padding:16px;max-width:1400px;margin:auto}
+@media(max-width:860px){main{grid-template-columns:1fr}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
-h3{margin:0 0 10px;font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
-#drop{border:2px dashed var(--line);border-radius:10px;min-height:170px;display:grid;place-items:center;cursor:pointer;text-align:center;color:var(--mute);overflow:hidden}
-#drop img{max-width:100%;max-height:240px;display:block}
+h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+#drop{border:2px dashed var(--line);border-radius:10px;min-height:150px;display:grid;place-items:center;cursor:pointer;text-align:center;color:var(--mute);overflow:hidden;padding:8px}
+#drop img{max-width:100%;max-height:220px;display:block}
 label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}
-input[type=number],input[type=text],select{background:#0f1116;color:var(--txt);border:1px solid var(--line);border-radius:7px;padding:6px 8px;width:140px}
-input[type=text]{width:100%}
+input[type=number],input[type=password],select{background:#0f1116;color:var(--txt);border:1px solid var(--line);border-radius:7px;padding:6px 8px;width:150px}
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{flex:1;border:0;border-radius:0;background:transparent;margin:0}
 .seg button.on{background:var(--acc);color:#fff}
-button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer;margin-top:6px}
-button.sec{background:#2a2f3b}button:disabled{opacity:.45;cursor:default}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.row>*{flex:1}
-model-viewer{width:100%;height:520px;background:radial-gradient(#262a35,#14161c);border-radius:12px}
+button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:8px 12px;font-weight:600;cursor:pointer}
+button.sec{background:#2a2f3b}button:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+#view{position:relative;height:560px;border-radius:12px;overflow:hidden;background:radial-gradient(#262a35,#14161c)}
+#view canvas{display:block;width:100%;height:100%}
+#empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);pointer-events:none}
 #bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:8px}#bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
-#status{color:var(--mute);font-size:13px;margin-top:6px;min-height:1.4em}
-#files a{display:inline-block;margin:4px 6px 0 0;padding:5px 9px;border-radius:7px;background:#232835;color:var(--txt);text-decoration:none;font-size:13px}
-#hist div{font-size:13px;padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer;color:var(--mute)}#hist div:hover{color:var(--txt)}
-.hint{font-size:12px;color:var(--mute)}.hide{display:none}
+#status{color:var(--mute);font-size:13px;margin-top:6px;min-height:1.4em;white-space:pre-wrap}
+.hint{font-size:12px;color:var(--mute);margin:6px 0}.hide{display:none!important}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{background:#2a2f3b}.tabs button.on{background:var(--acc)}
+details summary{cursor:pointer;color:var(--mute);font-size:13px}
+#sel{font-weight:600;color:var(--ok)}
 </style>
 </head>
 <body>
-<header><b>Photo → 3D</b><span id="mode" class="hide">MODE TEST · modèles d'exemple</span></header>
+<header><b>Atelier 3D</b><span>photo → modèle 3D → low poly → rig · gratuit, sans abonnement</span></header>
 <main>
 <section>
-  <div class="card" id="keyCard">
-    <h3>Clé Meshy</h3>
-    <p class="hint" id="keyInfo">Sans clé, Meshy renvoie des modèles d'exemple. Ta clé : meshy.ai → ton profil → API → « Create API Key » (commence par msy_).</p>
-    <div class="row"><input id="keyIn" type="password" placeholder="msy_..."><button id="keySave" style="flex:0">OK</button></div>
+  <div class="card">
+    <h3>1 · Photo (ou ton propre .glb)</h3>
+    <div id="drop">Glisse une photo ici<br>ou clique pour choisir<br><small>(un fichier .glb marche aussi, pour le rigger)</small></div>
+    <input id="file" type="file" accept="image/png,image/jpeg,image/webp,.glb" hidden>
   </div>
   <div class="card">
-    <h3>1 · Photo</h3>
-    <div id="drop">Glisse une photo ici<br>ou clique pour choisir</div>
-    <input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-  </div>
-  <div class="card">
-    <h3>2 · Modèle</h3>
+    <h3>2 · Génération</h3>
+    <label>Moteur <select id="engine"></select></label>
     <div class="seg" id="detail"><button class="on" data-v="0">Détaillé</button><button data-v="1">Low poly</button></div>
-    <label id="polyRow" class="hide">Polygones <input id="poly" type="number" min="100" max="300000" step="100" value="3000"></label>
-    <label>Topologie <select id="topo"><option value="triangle">Triangles</option><option value="quad">Quads</option></select></label>
-    <label>Pose (pour le rig) <select id="pose"><option value="">Comme la photo</option><option value="a-pose">A-pose</option><option value="t-pose">T-pose</option></select></label>
-    <h3 style="margin-top:14px">3 · Texture</h3>
+    <label id="polyRow" class="hide">Triangles visés <input id="poly" type="number" min="100" step="100" value="3000"></label>
     <label>Texture depuis la photo <input id="tex" type="checkbox" checked></label>
-    <label>Matériaux PBR <input id="pbr" type="checkbox"></label>
-    <input id="texPrompt" type="text" placeholder="Précision texture (facultatif) : ex. cuir usé">
-    <button id="go" disabled style="width:100%;margin-top:12px">Générer le modèle 3D</button>
+    <button id="go" disabled style="width:100%;margin-top:8px">Générer le modèle 3D</button>
+    <p class="hint">Les IA tournent gratuitement sur Hugging Face. Il peut y avoir une file d'attente et un quota par jour : si c'est bloqué, change de moteur ou ajoute ton jeton gratuit ci-dessous.</p>
+    <details><summary>Réglages avancés</summary>
+      <label>Jeton Hugging Face <input id="token" type="password" placeholder="hf_... (facultatif)"></label>
+      <p class="hint">Gratuit : huggingface.co → Settings → Access Tokens → « Read ». Il donne plus de quota. Il reste dans ce navigateur.</p>
+      <label>Space utilisé <input id="space" type="text" style="width:170px;background:#0f1116;color:var(--txt);border:1px solid var(--line);border-radius:7px;padding:6px"></label>
+    </details>
   </div>
-  <div class="card"><h3>Historique</h3><div id="hist" class="hint">Rien pour l'instant.</div></div>
 </section>
 <section>
   <div class="card">
-    <model-viewer id="mv" camera-controls auto-rotate shadow-intensity="1" autoplay exposure="1"></model-viewer>
+    <div id="view"><div id="empty">Le modèle 3D apparaîtra ici</div></div>
     <div id="bar"><i></i></div><div id="status">Choisis une photo pour commencer.</div>
-    <label id="animRow" class="hide">Animation jouée <select id="animSel"></select></label>
-    <div id="files"></div>
   </div>
   <div class="card">
-    <h3>Retouches</h3>
-    <div class="row">
-      <label style="display:block">Polygones<br><input id="rePoly" type="number" value="2000" min="100" max="300000" step="100"></label>
-      <button id="remesh" class="sec" disabled>Refaire en low poly</button>
+    <div class="tabs"><button data-t="low" class="on">Low poly</button><button data-t="rig">Rig</button><button data-t="dl">Télécharger</button></div>
+    <div data-p="low">
+      <div class="row">Triangles actuels : <b id="tris">–</b></div>
+      <div class="row"><input id="rePoly" type="number" value="2000" min="50" step="100"><button id="lowBtn" disabled>Réduire en low poly</button><button id="undoBtn" class="sec" disabled>Annuler</button></div>
+      <p class="hint">Garde la texture. Fait sur ton ordinateur, instantané.</p>
     </div>
-    <h3 style="margin-top:16px">Rig</h3>
-    <div class="row">
-      <label style="display:block">Taille du perso (m)<br><input id="height" type="number" value="1.7" min="0.1" max="20" step="0.1"></label>
-      <button id="rig" disabled>Rigger le modèle</button>
+    <div data-p="rig" class="hide">
+      <div class="row"><select id="tpl"><option value="human">Humanoïde</option><option value="dino">Dino bipède (avec queue)</option><option value="quad">Quadrupède</option><option value="free">Libre (un seul os)</option></select><button id="tplBtn" class="sec" disabled>Placer le squelette</button><button id="rotBtn" class="sec" disabled>Tourner 90°</button></div>
+      <div class="row"><span>Os sélectionné : <span id="sel">aucun</span></span></div>
+      <div class="row"><button id="addBtn" class="sec" disabled>+ Ajouter un os</button><button id="delBtn" class="sec" disabled>Supprimer l'os</button><label style="margin:0">Symétrie G/D <input id="mirror" type="checkbox" checked></label></div>
+      <div class="row"><button id="rigBtn" disabled>Calculer le rig</button><button id="editBtn" class="sec hide">Modifier le squelette</button><button id="restBtn" class="sec hide">Pose de repos</button></div>
+      <p class="hint" id="rigHint">Place le squelette, clique sur une boule pour la sélectionner et déplace-la avec les flèches. « Ajouter un os » crée un os enfant de celui sélectionné. Puis « Calculer le rig » : clique ensuite sur un os et tourne-le pour tester.</p>
     </div>
-    <p class="hint">Rig auto de Meshy : personnages bipèdes (bras, jambes, tête bien visibles). Choisis A-pose ou T-pose avant de générer pour un meilleur résultat. Le rig donne aussi des animations de base (marche, course).</p>
-    <div class="row">
-      <label style="display:block">N° d'animation Meshy<br><input id="action" type="number" value="1" min="0"></label>
-      <button id="anim" class="sec" disabled>Ajouter l'animation</button>
+    <div data-p="dl" class="hide">
+      <div class="row"><button id="glbBtn" disabled>Télécharger .glb</button><button id="objBtn" class="sec" disabled>.obj (sans rig)</button></div>
+      <p class="hint">Le .glb (avec texture et rig) s'ouvre dans Blender, Unreal, Unity et Godot. Pour des animations toutes faites sur un humanoïde : mixamo.com (gratuit).</p>
     </div>
-    <p class="hint">Les numéros viennent de la bibliothèque d'animations Meshy (docs.meshy.ai → Animation Library).</p>
   </div>
 </section>
 </main>
-<script>
+
+<script type="importmap">{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+  "@gradio/client":"https://cdn.jsdelivr.net/npm/@gradio/client@2.8.0/+esm",
+  "@gltf-transform/core":"https://cdn.jsdelivr.net/npm/@gltf-transform/core@4.5.1/+esm",
+  "@gltf-transform/extensions":"https://cdn.jsdelivr.net/npm/@gltf-transform/extensions@4.5.1/+esm",
+  "@gltf-transform/functions":"https://cdn.jsdelivr.net/npm/@gltf-transform/functions@4.5.1/+esm",
+  "meshoptimizer":"https://cdn.jsdelivr.net/npm/meshoptimizer@1.3.0/+esm"
+}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { TransformControls } from 'three/addons/controls/TransformControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { OBJExporter } from 'three/addons/exporters/OBJExporter.js';
+
 const $ = s => document.querySelector(s);
-const S = {photo: null, model: null, rig: null, busy: false};   // model/rig = {kind,id,glb}
-let hist = [];
-try { hist = JSON.parse(localStorage.getItem('p3d_hist') || '[]'); } catch {}
+const store = { get: k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } },
+                set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 
-const keyState = i => { $('#mode').classList.toggle('hide', !i.testMode); $('#keyInfo').textContent = i.testMode ? $('#keyInfo').textContent : 'Clé enregistrée ✔ (tu peux la remplacer ici).'; };
-fetch('/api/info').then(r => r.json()).then(keyState);
-$('#keySave').onclick = async () => {
-  const r = await fetch('/api/key', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({key: $('#keyIn').value})});
-  keyState(await r.json()); $('#keyIn').value = '';
+// ================= Moteurs gratuits (Spaces Hugging Face) =================
+// main : endpoints essayés dans l'ordre ; pre : préparation de l'image ; after : extraction du .glb
+const ENGINES = {
+  hunyuan: { name: 'Hunyuan3D 2 · texturé, détaillé', space: 'tencent/Hunyuan3D-2', main: ['/generation_all', '/shape_generation'], shapeOnly: ['/shape_generation'] },
+  trellis: { name: 'TRELLIS · texturé', space: 'trellis-community/TRELLIS', main: ['/image_to_3d'], after: '/extract_glb' },
+  triposr: { name: 'TripoSR · rapide, couleurs simples', space: 'stabilityai/TripoSR', pre: '/preprocess', main: ['/generate'] },
 };
+for (const [k, e] of Object.entries(ENGINES)) $('#engine').add(new Option(e.name, k));
+$('#engine').value = store.get('a3d_engine') || 'hunyuan';
+const syncSpace = () => { $('#space').value = store.get('a3d_space_' + $('#engine').value) || ENGINES[$('#engine').value].space; };
+syncSpace();
+$('#engine').onchange = () => { store.set('a3d_engine', $('#engine').value); syncSpace(); };
+$('#space').onchange = () => store.set('a3d_space_' + $('#engine').value, $('#space').value.trim());
+$('#token').value = store.get('a3d_token');
+$('#token').onchange = () => store.set('a3d_token', $('#token').value.trim());
 
-// --- photo ---
+async function callEndpoint(client, api, ep, image, extra = {}) {
+  const info = api.named_endpoints[ep];
+  const payload = {};
+  let imageUsed = false;
+  for (const p of info.parameters) {
+    const n = p.parameter_name;
+    if (n in extra) payload[n] = extra[n];
+    else if (/image/i.test(p.component) && !imageUsed && !/^mv_/.test(n)) { payload[n] = image; imageUsed = true; }
+    else if (p.parameter_has_default) payload[n] = p.parameter_default;
+    else payload[n] = /text/i.test(p.component) ? '' : null;
+  }
+  for await (const m of client.submit(ep, payload)) {
+    if (m.type === 'status') {
+      if (m.stage === 'error') throw new Error(m.message || 'erreur du Space');
+      if (m.stage === 'pending' && m.position != null) status(`File d'attente : position ${m.position + 1}${m.eta ? ` (~${Math.round(m.eta)} s)` : ''}`);
+      const pd = m.progress_data && m.progress_data[0];
+      if (pd && pd.length) bar(Math.round(100 * pd.index / pd.length));
+      else if (m.stage === 'generating') status(`Génération ${ep}…`);
+    }
+    if (m.type === 'data') return m.data;
+  }
+  throw new Error('pas de réponse');
+}
+function filesIn(x, out = []) {
+  if (Array.isArray(x)) x.forEach(v => filesIn(v, out));
+  else if (x && typeof x === 'object') {
+    const n = x.orig_name || x.path || x.url || '';
+    if (x.url && /\.(glb|gltf)$/i.test(n.split('?')[0])) out.push(x); else Object.values(x).forEach(v => filesIn(v, out));
+  }
+  return out;
+}
+
+async function generate() {
+  const key = $('#engine').value, eng = ENGINES[key], space = $('#space').value.trim() || eng.space;
+  const tok = $('#token').value.trim();
+  busy(true); bar(3); status(`Connexion à ${space}…`);
+  try {
+    const { Client, handle_file } = await import('@gradio/client');
+    const client = await Client.connect(space, tok ? { token: tok } : {});
+    const api = await client.view_api();
+    let img = handle_file(S.photo);
+    if (eng.pre && api.named_endpoints[eng.pre]) {
+      status('Préparation de la photo…');
+      const r = await callEndpoint(client, api, eng.pre, img);
+      if (r && r[0]) img = r[0];
+    }
+    const wanted = $('#tex').checked ? eng.main : (eng.shapeOnly || eng.main);
+    const ep = wanted.find(e => api.named_endpoints[e]);
+    if (!ep) throw new Error(`ce Space n'a pas les fonctions attendues. Disponibles : ${Object.keys(api.named_endpoints).join(', ')}`);
+    status('Génération du modèle… (1 à 3 min)');
+    let out = await callEndpoint(client, api, ep, img);
+    if (eng.after && api.named_endpoints[eng.after]) { status('Extraction du modèle…'); out = await callEndpoint(client, api, eng.after, img); }
+    const files = filesIn(out);
+    if (!files.length) throw new Error('le Space n\'a pas renvoyé de .glb');
+    const f = files.find(f => /textur/i.test(f.orig_name || f.path || f.url)) || files[files.length - 1];
+    status('Téléchargement du modèle…');
+    const res = await fetch(f.url, tok ? { headers: { Authorization: 'Bearer ' + tok } } : {});
+    if (!res.ok) throw new Error('téléchargement refusé (' + res.status + ')');
+    let buf = await res.arrayBuffer();
+    if ($('#detail .on').dataset.v === '1') { status('Passage en low poly…'); buf = await lowPoly(buf, +$('#poly').value); }
+    await loadModel(buf);
+    bar(100); status('Modèle prêt ✔');
+  } catch (e) {
+    console.error(e);
+    status('Erreur : ' + (e.message || e) + '\nEssaie un autre moteur, ou réessaie plus tard (quota gratuit).', true);
+  } finally { busy(false); }
+}
+
+// ================= Low poly (sur l'ordinateur, garde la texture) =================
+async function lowPoly(buf, target) {
+  const [{ WebIO }, { ALL_EXTENSIONS }, { weld, simplify, prune, dedup }, { MeshoptSimplifier }] = await Promise.all([
+    import('@gltf-transform/core'), import('@gltf-transform/extensions'), import('@gltf-transform/functions'), import('meshoptimizer')]);
+  await MeshoptSimplifier.ready;
+  const io = new WebIO().registerExtensions(ALL_EXTENSIONS);
+  const doc = await io.readBinary(new Uint8Array(buf));
+  await doc.transform(dedup(), weld());
+  const tris = countTris(doc);
+  if (tris > target) {
+    let ratio = target / tris;
+    for (let i = 0; i < 3 && countTris(doc) > target * 1.15; i++) {
+      await doc.transform(simplify({ simplifier: MeshoptSimplifier, ratio, error: 1 }));
+      ratio = Math.max(0.05, target / countTris(doc));
+    }
+    await doc.transform(prune());
+  }
+  const out = await io.writeBinary(doc);
+  return out.slice().buffer;
+}
+function countTris(doc) {
+  let n = 0;
+  for (const m of doc.getRoot().listMeshes()) for (const p of m.listPrimitives()) {
+    const idx = p.getIndices(), pos = p.getAttribute('POSITION');
+    n += (idx ? idx.getCount() : pos ? pos.getCount() : 0) / 3;
+  }
+  return Math.round(n);
+}
+
+// ================= Vue 3D =================
+const view = $('#view');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+view.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.01, 1000);
+camera.position.set(1.5, 1.2, 2.5);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x445066, 2.2));
+const sun = new THREE.DirectionalLight(0xffffff, 2); sun.position.set(3, 5, 4); scene.add(sun);
+const grid = new THREE.GridHelper(4, 20, 0x3a4050, 0x262a35); scene.add(grid);
+const orbit = new OrbitControls(camera, renderer.domElement); orbit.enableDamping = true;
+const gizmo = new TransformControls(camera, renderer.domElement);
+gizmo.addEventListener('dragging-changed', e => { orbit.enabled = !e.value; });
+gizmo.addEventListener('objectChange', onGizmoMove);
+scene.add(gizmo.getHelper());
+const helpers = new THREE.Group(); scene.add(helpers);
+const lines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xffcc33, depthTest: false, transparent: true }));
+lines.renderOrder = 998; helpers.add(lines);
+
+function resize() { const w = view.clientWidth, h = view.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(view); resize();
+renderer.setAnimationLoop(() => { orbit.update(); syncHelpers(); renderer.render(scene, camera); });
+
+const S = { photo: null, glb: null, prevGlb: null, model: null, box: null, joints: [], sel: -1, rig: null, busy: false };
+
+async function loadModel(buf, keepPrev = true) {
+  if (keepPrev && S.glb) S.prevGlb = S.glb;
+  S.glb = buf;
+  const gltf = await new GLTFLoader().parseAsync(buf.slice(0), '');
+  clearRig(); clearJoints();
+  if (S.model) scene.remove(S.model);
+  S.model = gltf.scene; scene.add(S.model);
+  S.model.updateMatrixWorld(true);
+  S.box = new THREE.Box3().setFromObject(S.model);
+  const size = S.box.getSize(new THREE.Vector3()), c = S.box.getCenter(new THREE.Vector3());
+  const d = Math.max(size.x, size.y, size.z);
+  orbit.target.copy(c); camera.near = d / 200; camera.far = d * 100;
+  camera.position.copy(c).add(new THREE.Vector3(0.8, 0.5, 1.6).multiplyScalar(d)); camera.updateProjectionMatrix();
+  grid.position.y = S.box.min.y; grid.scale.setScalar(d / 2);
+  let tris = 0; S.model.traverse(o => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
+  $('#tris').textContent = Math.round(tris).toLocaleString('fr-FR');
+  $('#empty').classList.add('hide');
+  refresh();
+}
+
+// ================= Squelette =================
+// positions en fraction de la boîte du modèle : x -0.5..0.5 (largeur), y 0..1 (hauteur), z -0.5..0.5 (profondeur, avant = +z)
+const side = (list) => list.flatMap(([n, p, x, y, z]) => n.endsWith('.L') ? [[n, p, x, y, z], [n.replace('.L', '.R'), p.replace('.L', '.R'), -x, y, z]] : [[n, p, x, y, z]]);
+const TEMPLATES = {
+  human: side([['hanches', '', 0, .52, 0], ['colonne', 'hanches', 0, .62, 0], ['torse', 'colonne', 0, .74, 0], ['cou', 'torse', 0, .84, 0], ['tete', 'cou', 0, .91, 0], ['tete_fin', 'tete', 0, 1, 0],
+    ['epaule.L', 'torse', .07, .8, 0], ['bras.L', 'epaule.L', .17, .8, 0], ['avantbras.L', 'bras.L', .3, .72, 0], ['main.L', 'avantbras.L', .42, .64, 0], ['main_fin.L', 'main.L', .49, .6, 0],
+    ['cuisse.L', 'hanches', .08, .49, 0], ['tibia.L', 'cuisse.L', .09, .27, 0], ['pied.L', 'tibia.L', .09, .05, 0], ['orteils.L', 'pied.L', .09, 0, .3]]),
+  dino: side([['bassin', '', 0, .55, -.05], ['dos', 'bassin', 0, .62, .12], ['poitrine', 'dos', 0, .66, .25], ['cou', 'poitrine', 0, .76, .34], ['tete', 'cou', 0, .86, .41], ['museau', 'tete', 0, .83, .5],
+    ['queue1', 'bassin', 0, .55, -.2], ['queue2', 'queue1', 0, .5, -.32], ['queue3', 'queue2', 0, .45, -.42], ['queue4', 'queue3', 0, .4, -.5],
+    ['bras.L', 'poitrine', .08, .56, .3], ['main.L', 'bras.L', .1, .48, .36],
+    ['cuisse.L', 'bassin', .13, .5, -.05], ['tibia.L', 'cuisse.L', .14, .26, -.12], ['pied.L', 'tibia.L', .14, .04, -.04], ['griffes.L', 'pied.L', .14, 0, .07]]),
+  quad: side([['bassin', '', 0, .62, -.3], ['dos', 'bassin', 0, .65, 0], ['poitrine', 'dos', 0, .65, .26], ['cou', 'poitrine', 0, .78, .38], ['tete', 'cou', 0, .86, .44], ['museau', 'tete', 0, .8, .5],
+    ['queue1', 'bassin', 0, .62, -.4], ['queue2', 'queue1', 0, .55, -.5],
+    ['patteav.L', 'poitrine', .15, .55, .28], ['coude.L', 'patteav.L', .15, .3, .3], ['patte.L', 'coude.L', .15, .03, .33],
+    ['cuisse.L', 'bassin', .15, .55, -.3], ['jarret.L', 'cuisse.L', .15, .3, -.34], ['pied.L', 'jarret.L', .15, .03, -.3]]),
+  free: [['racine', '', 0, .5, 0]],
+};
+const sphereGeo = new THREE.SphereGeometry(1, 16, 12);
+const jointMat = new THREE.MeshBasicMaterial({ color: 0xffcc33, depthTest: false, transparent: true });
+const selMat = new THREE.MeshBasicMaterial({ color: 0x3ecf8e, depthTest: false, transparent: true });
+
+function boxPoint(x, y, z) {
+  const s = S.box.getSize(new THREE.Vector3()), c = S.box.getCenter(new THREE.Vector3());
+  return new THREE.Vector3(c.x + x * s.x, S.box.min.y + y * s.y, c.z + z * s.z);
+}
+function jointRadius() { return S.box.getSize(new THREE.Vector3()).length() * 0.012; }
+function addJoint(name, parent, pos) {
+  const m = new THREE.Mesh(sphereGeo, jointMat); m.scale.setScalar(jointRadius()); m.renderOrder = 999; m.position.copy(pos);
+  helpers.add(m); S.joints.push({ name, parent, pos: pos.clone(), mesh: m });
+}
+function clearJoints() { S.joints.forEach(j => helpers.remove(j.mesh)); S.joints = []; select(-1); }
+function placeTemplate() {
+  clearRig(); clearJoints();
+  const t = TEMPLATES[$('#tpl').value];
+  t.forEach(([n, p, x, y, z]) => addJoint(n, t.findIndex(q => q[0] === p), boxPoint(x, y, z)));
+  refresh();
+}
+function rotateSkeleton() {
+  const c = S.box.getCenter(new THREE.Vector3());
+  const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2);
+  S.joints.forEach(j => { j.pos.sub(c).applyQuaternion(q).add(c); j.mesh.position.copy(j.pos); });
+}
+const mirrorName = n => n.endsWith('.L') ? n.replace(/\.L$/, '.R') : n.endsWith('.R') ? n.replace(/\.R$/, '.L') : null;
+function select(i) {
+  S.sel = i; gizmo.detach();
+  S.joints.forEach((j, k) => j.mesh.material = k === i ? selMat : jointMat);
+  $('#sel').textContent = i < 0 ? 'aucun' : S.joints[i].name;
+  if (i >= 0) {
+    if (S.rig) { gizmo.setMode('rotate'); gizmo.attach(S.rig.bones[i]); }
+    else { gizmo.setMode('translate'); gizmo.attach(S.joints[i].mesh); }
+  }
+  refresh();
+}
+function onGizmoMove() {
+  if (S.rig || S.sel < 0) return;
+  const j = S.joints[S.sel]; j.pos.copy(j.mesh.position);
+  const mn = mirrorName(j.name);
+  if ($('#mirror').checked && mn) {
+    const o = S.joints.find(k => k.name === mn);
+    if (o) { const cx = S.box.getCenter(new THREE.Vector3()).x; o.pos.set(2 * cx - j.pos.x, j.pos.y, j.pos.z); o.mesh.position.copy(o.pos); }
+  }
+}
+function addBone() {
+  const p = S.sel;
+  const base = p >= 0 ? S.joints[p].pos : boxPoint(0, .5, 0);
+  addJoint('os' + (S.joints.length + 1), p, base.clone().add(new THREE.Vector3(0, jointRadius() * 6, 0)));
+  select(S.joints.length - 1);
+}
+function deleteBone() {
+  const i = S.sel; if (i < 0) return;
+  const parent = S.joints[i].parent;
+  helpers.remove(S.joints[i].mesh);
+  S.joints.splice(i, 1);
+  S.joints.forEach(j => { if (j.parent === i) j.parent = parent; else if (j.parent > i) j.parent--; });
+  select(-1);
+}
+function syncHelpers() {
+  if (S.rig) S.joints.forEach((j, i) => S.rig.bones[i].getWorldPosition(j.mesh.position));
+  const pts = [];
+  S.joints.forEach(j => { if (j.parent >= 0) pts.push(j.mesh.position, S.joints[j.parent].mesh.position); });
+  if ((lines.geometry.attributes.position?.count || 0) !== pts.length) { lines.geometry.dispose(); lines.geometry = new THREE.BufferGeometry(); }
+  lines.geometry.setFromPoints(pts);
+}
+
+// ================= Rig : os + poids automatiques =================
+function segDist(p, a, b) {
+  const ab = _ab.subVectors(b, a), t = ab.lengthSq() ? Math.min(1, Math.max(0, _ap.subVectors(p, a).dot(ab) / ab.lengthSq())) : 0;
+  return p.distanceTo(_q.copy(a).addScaledVector(ab, t));
+}
+const _ab = new THREE.Vector3(), _ap = new THREE.Vector3(), _q = new THREE.Vector3(), _v = new THREE.Vector3();
+
+function buildRig() {
+  if (!S.joints.length) return;
+  status('Calcul du rig…');
+  const root = new THREE.Group(); root.name = 'Modele_rigge';
+  const bones = S.joints.map(j => { const b = new THREE.Bone(); b.name = j.name.replace(/\./g, '_'); return b; });
+  S.joints.forEach((j, i) => {
+    if (j.parent < 0) { root.add(bones[i]); bones[i].position.copy(j.pos); }
+    else { bones[j.parent].add(bones[i]); bones[i].position.copy(j.pos).sub(S.joints[j.parent].pos); }
+  });
+  root.updateMatrixWorld(true);
+  const skeleton = new THREE.Skeleton(bones);
+  // chaque os possède les segments vers ses enfants (ou un point s'il n'en a pas)
+  const segs = S.joints.map((j, i) => {
+    const kids = S.joints.filter(k => k.parent === i).map(k => k.pos);
+    return kids.length ? kids.map(k => [j.pos, k]) : [[j.pos, j.pos]];
+  });
+  S.model.updateMatrixWorld(true);
+  const meshes = [];
+  S.model.traverse(o => { if (o.isMesh) meshes.push(o); });
+  for (const o of meshes) {
+    const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld);
+    g.deleteAttribute('skinIndex'); g.deleteAttribute('skinWeight');
+    const pos = g.attributes.position, n = pos.count;
+    const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), d = new Float32Array(bones.length);
+    for (let v = 0; v < n; v++) {
+      _v.fromBufferAttribute(pos, v);
+      for (let b = 0; b < bones.length; b++) { let m = Infinity; for (const [a, c] of segs[b]) m = Math.min(m, segDist(_v, a, c)); d[b] = m; }
+      const best = [...d.keys()].sort((a, b) => d[a] - d[b]).slice(0, 4);
+      const w = best.map(b => 1 / Math.pow(Math.max(d[b], 1e-5), 4)), tot = w.reduce((a, b) => a + b, 0);
+      best.forEach((b, k) => { si[v * 4 + k] = b; sw[v * 4 + k] = w[k] / tot; });
+    }
+    g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
+    g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+    const sm = new THREE.SkinnedMesh(g, o.material); sm.name = o.name || 'maillage';
+    root.add(sm); sm.bind(skeleton, new THREE.Matrix4());
+  }
+  S.model.visible = false; scene.add(root);
+  S.rig = { root, bones, skeleton };
+  select(-1); status('Rig prêt ✔ Clique sur un os puis tourne-le pour tester.');
+  refresh();
+}
+function clearRig() {
+  if (!S.rig) return;
+  gizmo.detach(); scene.remove(S.rig.root);
+  S.rig.root.traverse(o => { if (o.isSkinnedMesh) o.geometry.dispose(); });
+  S.rig = null; if (S.model) S.model.visible = true;
+  S.joints.forEach(j => j.mesh.position.copy(j.pos));
+  select(-1);
+}
+
+// ================= Export =================
+function download(data, name, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], { type })); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+async function exportGlb() {
+  if (S.rig) { S.rig.skeleton.pose(); const glb = await new GLTFExporter().parseAsync(S.rig.root, { binary: true }); download(glb, 'modele_rigge.glb', 'model/gltf-binary'); }
+  else download(S.glb, 'modele.glb', 'model/gltf-binary');
+}
+
+// ================= Interface =================
 $('#drop').onclick = () => $('#file').click();
 $('#drop').ondragover = e => e.preventDefault();
-$('#drop').ondrop = e => { e.preventDefault(); load(e.dataTransfer.files[0]); };
-$('#file').onchange = e => load(e.target.files[0]);
-function load(f) {
+$('#drop').ondrop = e => { e.preventDefault(); pick(e.dataTransfer.files[0]); };
+$('#file').onchange = e => pick(e.target.files[0]);
+async function pick(f) {
   if (!f) return;
-  const r = new FileReader();
-  r.onload = () => { S.photo = r.result; $('#drop').innerHTML = `<img src="${r.result}">`; refresh(); status('Photo prête.'); };
-  r.readAsDataURL(f);
+  if (/\.glb$/i.test(f.name)) {
+    try { await loadModel(await f.arrayBuffer(), false); status('Modèle chargé ✔'); }
+    catch (e) { status('Ce .glb ne s\'ouvre pas : ' + e.message, true); }
+    return;
+  }
+  S.photo = f; $('#drop').innerHTML = `<img src="${URL.createObjectURL(f)}" alt="photo">`;
+  status('Photo prête. Clique sur « Générer ».'); refresh();
 }
 $('#detail').onclick = e => {
   if (!e.target.dataset.v) return;
   [...$('#detail').children].forEach(b => b.classList.toggle('on', b === e.target));
   $('#polyRow').classList.toggle('hide', e.target.dataset.v === '0');
 };
-
-// --- tâches Meshy ---
-async function run(kind, body, label) {
-  S.busy = true; refresh(); bar(0); status(label + ' : envoi…');
-  try {
-    const r = await (await fetch('/api/' + kind, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)})).json();
-    if (!r.result) throw new Error(r.message || JSON.stringify(r));
-    for (;;) {
-      await new Promise(ok => setTimeout(ok, 4000));
-      const t = await (await fetch(`/api/${kind}/${r.result}`)).json();
-      bar(t.progress || 0); status(`${label} : ${t.status || '?'} ${t.progress || 0}%`);
-      if (t.status === 'SUCCEEDED') { const done = {kind, id: r.result, urls: t._urls, label}; save(done); show(done); return done; }
-      if (!t.status || ['FAILED', 'CANCELED', 'EXPIRED'].includes(t.status)) throw new Error((t.task_error && t.task_error.message) || t.message || t.status);
-    }
-  } catch (e) { status('Erreur : ' + e.message, true); }
-  finally { S.busy = false; refresh(); }
-}
-const glbOf = urls => { const k = Object.keys(urls).find(k => /glb/i.test(k) && !/anim|walk|run/i.test(k)) || Object.keys(urls).find(k => /glb/i.test(k)); return k && urls[k]; };
-const file = (u, dl) => '/file?url=' + encodeURIComponent(u) + (dl ? '&dl=' + encodeURIComponent(dl) : '');
-
-function show(t) {
-  const glb = glbOf(t.urls);
-  if (t.kind === 'rigging') S.rig = {id: t.id, glb};
-  else if (t.kind !== 'animations') { S.model = {kind: t.kind, id: t.id, glb}; S.rig = null; }
-  if (glb) $('#mv').src = file(glb);
-  $('#files').innerHTML = Object.entries(t.urls).filter(([k]) => !/thumbnail|preview/i.test(k) || /glb/.test(k)).map(([k, u]) => {
-    const ext = (new URL(u).pathname.split('.').pop() || 'bin').slice(0, 5);
-    const name = `${t.kind}_${t.id.slice(0, 8)}_${k.replace(/\W+/g, '_')}.${ext}`;
-    return `<a href="${file(u, name)}">⬇ ${k.replace(/_url$|\./g, ' ').trim()}</a>`;
-  }).join('');
-  status(`${t.label} terminé ✔`); bar(100); refresh();
-}
-$('#mv').addEventListener('load', () => {
-  const a = $('#mv').availableAnimations || [];
-  $('#animRow').classList.toggle('hide', !a.length);
-  $('#animSel').innerHTML = a.map(n => `<option>${n}</option>`).join('');
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('[data-p]').forEach(p => p.classList.toggle('hide', p.dataset.p !== b.dataset.t));
+  helpers.visible = b.dataset.t === 'rig' || !!S.rig;
 });
-$('#animSel').onchange = e => { $('#mv').animationName = e.target.value; $('#mv').play(); };
-
-$('#go').onclick = () => {
-  const low = $('#detail .on').dataset.v === '1';
-  const b = {image_url: S.photo, ai_model: 'latest', should_texture: $('#tex').checked, enable_pbr: $('#pbr').checked, topology: $('#topo').value};
-  if (low) Object.assign(b, {should_remesh: true, target_polycount: +$('#poly').value});
-  if ($('#pose').value) b.pose_mode = $('#pose').value;
-  if ($('#texPrompt').value.trim()) b.texture_prompt = $('#texPrompt').value.trim();
-  run('image-to-3d', b, low ? `Low poly ${$('#poly').value}` : 'Modèle détaillé');
+helpers.visible = false;
+$('#go').onclick = generate;
+$('#lowBtn').onclick = async () => {
+  busy(true); status('Réduction…');
+  try { await loadModel(await lowPoly(S.glb, +$('#rePoly').value)); status('Low poly ✔'); }
+  catch (e) { status('Erreur : ' + e.message, true); } finally { busy(false); }
 };
-$('#remesh').onclick = () => run('remesh', {input_task_id: S.model.id, target_polycount: +$('#rePoly').value, topology: $('#topo').value, target_formats: ['glb', 'fbx', 'obj']}, `Low poly ${$('#rePoly').value}`);
-$('#rig').onclick = () => {
-  const src = S.model.kind === 'image-to-3d' ? {input_task_id: S.model.id} : {model_url: S.model.glb};
-  run('rigging', {...src, height_meters: +$('#height').value}, 'Rig');
-};
-$('#anim').onclick = () => run('animations', {rig_task_id: S.rig.id, action_id: +$('#action').value}, 'Animation ' + $('#action').value);
+$('#undoBtn').onclick = async () => { const p = S.prevGlb; S.prevGlb = null; await loadModel(p, false); status('Retour au modèle précédent.'); };
+$('#tplBtn').onclick = placeTemplate;
+$('#rotBtn').onclick = rotateSkeleton;
+$('#addBtn').onclick = addBone;
+$('#delBtn').onclick = deleteBone;
+$('#rigBtn').onclick = () => setTimeout(buildRig, 30);
+$('#editBtn').onclick = () => { clearRig(); refresh(); status('Modifie le squelette puis recalcule le rig.'); };
+$('#restBtn').onclick = () => S.rig && S.rig.skeleton.pose();
+$('#glbBtn').onclick = exportGlb;
+$('#objBtn').onclick = () => download(new OBJExporter().parse(S.model), 'modele.obj', 'text/plain');
 
-// --- interface ---
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null;
+renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4 || !helpers.visible || gizmo.dragging) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObjects(S.joints.map(j => j.mesh))[0];
+  if (hit) select(S.joints.findIndex(j => j.mesh === hit.object));
+});
+
 function refresh() {
-  $('#go').disabled = S.busy || !S.photo;
-  $('#remesh').disabled = $('#rig').disabled = S.busy || !S.model;
-  $('#anim').disabled = S.busy || !S.rig;
+  const m = !!S.model, b = S.busy;
+  $('#go').disabled = b || !S.photo;
+  $('#lowBtn').disabled = b || !m || !!S.rig;
+  $('#undoBtn').disabled = b || !S.prevGlb || !!S.rig;
+  $('#tplBtn').disabled = $('#addBtn').disabled = !m || !!S.rig;
+  $('#rotBtn').disabled = !S.joints.length || !!S.rig;
+  $('#delBtn').disabled = S.sel < 0 || !!S.rig;
+  $('#rigBtn').disabled = !S.joints.length || !!S.rig;
+  $('#rigBtn').classList.toggle('hide', !!S.rig);
+  $('#editBtn').classList.toggle('hide', !S.rig); $('#restBtn').classList.toggle('hide', !S.rig);
+  $('#glbBtn').disabled = $('#objBtn').disabled = !m;
 }
-function status(m, err) { $('#status').textContent = m; $('#status').style.color = err ? 'var(--err)' : ''; }
+function busy(v) { S.busy = v; refresh(); }
+function status(t, err) { $('#status').textContent = t; $('#status').style.color = err ? 'var(--err)' : ''; }
 function bar(p) { $('#bar i').style.width = p + '%'; }
-function save(t) {
-  hist = [{...t, at: new Date().toLocaleString('fr-FR')}, ...hist].slice(0, 30);
-  try { localStorage.setItem('p3d_hist', JSON.stringify(hist)); } catch {}
-  drawHist();
-}
-function drawHist() {
-  if (!hist.length) return;
-  $('#hist').innerHTML = hist.map((t, i) => `<div data-i="${i}">${t.label} · ${t.at}</div>`).join('');
-}
-$('#hist').onclick = e => { const t = hist[e.target.dataset.i]; if (t) show(t); };
-drawHist(); refresh();
+window.atelier = { S, loadModel, lowPoly, placeTemplate, buildRig, exportGlb };   // pour les tests
+refresh();
 </script>
 </body>
 </html>

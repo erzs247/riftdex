@@ -1,24 +1,22 @@
-# Photo → 3D (Meshy)
+# Atelier 3D — photo → modèle 3D → low poly → rig (gratuit)
 
-Photo → modèle 3D détaillé ou **low poly**, **texturé avec la photo**, puis bouton **Rig** (et animations).
+Une seule page web, sans abonnement ni clé.
 
 ## Lancer
-1. `python meshy_agent.py serve` → la page s'ouvre sur http://localhost:8765
-2. Colle ta clé Meshy dans la case « Clé Meshy » en haut à gauche, puis OK (elle est gardée dans `cle_meshy.txt`, sur ton PC).
-   - Où la trouver : meshy.ai → ton profil → API → « Create API Key » (elle commence par `msy_`).
-   - Sans clé : mode test, Meshy renvoie des modèles d'exemple (gratuit, pour essayer).
+- **Windows** : double-clic sur `lancer-windows.bat` (il faut Python, gratuit sur python.org).
+- **Mac** : double-clic sur `lancer-mac.command`.
+- Sans Python : double-clic sur `index.html`. Ça marche dans la plupart des navigateurs.
 
-Rien à installer à part Python 3.8+. La clé reste sur ton PC (la page passe par le petit serveur local).
+## Ce que fait la page
+1. **Photo → 3D** : la photo est envoyée à une IA open source qui tourne gratuitement sur Hugging Face.
+   - *Hunyuan3D 2* (Tencent) : détaillé, texturé à partir de la photo.
+   - *TRELLIS* (Microsoft) : texturé.
+   - *TripoSR* (Stability) : rapide, couleurs simples.
+   Gratuit, mais avec une file d'attente et un quota par jour. Avec un jeton Hugging Face gratuit (Réglages avancés), tu as plus de quota.
+2. **Low poly** : réduit le nombre de triangles en gardant la texture. Tout se fait sur ton ordinateur, c'est instantané. Tu peux annuler.
+3. **Rig** : squelette humanoïde, dino bipède avec queue, quadrupède, ou libre.
+   Tu déplaces les os, tu en ajoutes ou en supprimes (avec la symétrie gauche/droite), puis « Calculer le rig » pose les poids tout seul.
+   Ensuite tu cliques sur un os et tu le tournes pour tester.
+4. **Télécharger** : `.glb` avec texture et rig (Blender, Unreal, Unity, Godot), ou `.obj`.
 
-## Dans la page
-- **Photo** : glisser-déposer.
-- **Modèle** : Détaillé ou Low poly (nombre de polygones), triangles ou quads, pose A/T pour le rig.
-- **Texture** : depuis la photo (+ PBR, + précision en texte).
-- **Refaire en low poly** : nouveau maillage avec moins de polygones.
-- **Rigger le modèle** : squelette auto (personnages bipèdes), taille en mètres, animations de base incluses.
-- **Ajouter l'animation** : numéro de la bibliothèque d'animations Meshy.
-- Téléchargements GLB / FBX / OBJ / USDZ et historique.
-
-## Agent Claude Code
-`.claude/agents/photo-3d.md` : ouvre Claude Code dans ce dossier et dis « fais-moi un modèle low poly riggé de photo.jpg ».
-Ligne de commande : `python meshy_agent.py -h`.
+Tu peux aussi glisser ton propre `.glb` pour le réduire ou le rigger.
