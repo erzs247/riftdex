@@ -36,6 +36,11 @@ model-viewer{width:100%;height:520px;background:radial-gradient(#262a35,#14161c)
 <header><b>Photo → 3D</b><span id="mode" class="hide">MODE TEST · modèles d'exemple</span></header>
 <main>
 <section>
+  <div class="card" id="keyCard">
+    <h3>Clé Meshy</h3>
+    <p class="hint" id="keyInfo">Sans clé, Meshy renvoie des modèles d'exemple. Ta clé : meshy.ai → ton profil → API → « Create API Key » (commence par msy_).</p>
+    <div class="row"><input id="keyIn" type="password" placeholder="msy_..."><button id="keySave" style="flex:0">OK</button></div>
+  </div>
   <div class="card">
     <h3>1 · Photo</h3>
     <div id="drop">Glisse une photo ici<br>ou clique pour choisir</div>
@@ -88,7 +93,12 @@ const S = {photo: null, model: null, rig: null, busy: false};   // model/rig = {
 let hist = [];
 try { hist = JSON.parse(localStorage.getItem('p3d_hist') || '[]'); } catch {}
 
-fetch('/api/info').then(r => r.json()).then(i => $('#mode').classList.toggle('hide', !i.testMode));
+const keyState = i => { $('#mode').classList.toggle('hide', !i.testMode); $('#keyInfo').textContent = i.testMode ? $('#keyInfo').textContent : 'Clé enregistrée ✔ (tu peux la remplacer ici).'; };
+fetch('/api/info').then(r => r.json()).then(keyState);
+$('#keySave').onclick = async () => {
+  const r = await fetch('/api/key', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({key: $('#keyIn').value})});
+  keyState(await r.json()); $('#keyIn').value = '';
+};
 
 // --- photo ---
 $('#drop').onclick = () => $('#file').click();

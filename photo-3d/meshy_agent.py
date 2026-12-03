@@ -9,7 +9,7 @@
   python meshy_agent.py status KIND TASK_ID        (KIND = image-to-3d | remesh | rigging | animations)
   python meshy_agent.py download KIND TASK_ID [dossier]
 
-Clé : variable MESHY_API_KEY (sinon clé de test Meshy : modèles d'exemple, gratuits).
+Clé : à coller dans la page (gardée dans cle_meshy.txt) ou variable MESHY_API_KEY (sinon clé de test Meshy : modèles d'exemple, gratuits).
 Aucune dépendance : Python 3.8+ seulement.
 """
 import argparse, base64, json, mimetypes, os, sys, time, urllib.parse, urllib.request, urllib.error, webbrowser
@@ -21,8 +21,17 @@ KINDS = {"image-to-3d", "remesh", "rigging", "animations"}
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+KEY_FILE = os.path.join(HERE, "cle_meshy.txt")
+
+
 def key():
-    return os.environ.get("MESHY_API_KEY") or TEST_KEY
+    if os.environ.get("MESHY_API_KEY"):
+        return os.environ["MESHY_API_KEY"]
+    try:
+        with open(KEY_FILE) as f:
+            return f.read().strip() or TEST_KEY
+    except OSError:
+        return TEST_KEY
 
 
 def meshy(method, path, body=None):
@@ -139,9 +148,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         parts = self.path.strip("/").split("/")
-        if len(parts) != 2 or parts[0] != "api" or parts[1] not in KINDS:
+        if len(parts) != 2 or parts[0] != "api" or parts[1] not in KINDS | {"key"}:
             return self.send(404, {"message": "introuvable"})
         body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        if parts == ["api", "key"]:   # clé collée dans la page -> cle_meshy.txt, à côté du script
+            with open(KEY_FILE, "w") as f:
+                f.write(str(body.get("key", "")).strip())
+            return self.send(200, {"testMode": key() == TEST_KEY})
         code, r = meshy("POST", f"/v1/{parts[1]}", body)
         self.send(code, r)
 
@@ -149,7 +162,7 @@ class Handler(BaseHTTPRequestHandler):
 def serve(port):
     srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     url = f"http://localhost:{port}"
-    print(f"Photo -> 3D : {url}" + ("   (MODE TEST : définis MESHY_API_KEY pour tes vraies photos)" if key() == TEST_KEY else ""))
+    print(f"Photo -> 3D : {url}" + ("   (MODE TEST : colle ta clé Meshy dans la page)" if key() == TEST_KEY else ""))
     try:
         webbrowser.open(url)
     except Exception:

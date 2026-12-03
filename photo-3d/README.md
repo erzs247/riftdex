@@ -3,10 +3,10 @@
 Photo → modèle 3D détaillé ou **low poly**, **texturé avec la photo**, puis bouton **Rig** (et animations).
 
 ## Lancer
-1. Clé API Meshy (meshy.ai → Settings → API) :
-   - Windows : `set MESHY_API_KEY=msy_...`   ·   Mac/Linux : `export MESHY_API_KEY=msy_...`
+1. `python meshy_agent.py serve` → la page s'ouvre sur http://localhost:8765
+2. Colle ta clé Meshy dans la case « Clé Meshy » en haut à gauche, puis OK (elle est gardée dans `cle_meshy.txt`, sur ton PC).
+   - Où la trouver : meshy.ai → ton profil → API → « Create API Key » (elle commence par `msy_`).
    - Sans clé : mode test, Meshy renvoie des modèles d'exemple (gratuit, pour essayer).
-2. `python meshy_agent.py serve` → la page s'ouvre sur http://localhost:8765
 
 Rien à installer à part Python 3.8+. La clé reste sur ton PC (la page passe par le petit serveur local).
 
