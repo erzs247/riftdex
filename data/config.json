@@ -175,6 +175,14 @@
       "order": 40,
       "idExpansion": null,
       "block": "cn"
+    },
+    "CM6995": {
+      "fr": "Promos 6995",
+      "en": "Promos 6995",
+      "order": 41,
+      "idExpansion": 6995,
+      "block": "promo",
+      "new": true
     }
   },
   "support": {
